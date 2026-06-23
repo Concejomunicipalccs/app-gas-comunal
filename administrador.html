@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDVSA GAS COMUNAL - Portal Administrador</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="style.css">
+    <!-- jsPDF Library for PDF creation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+    <!-- TIME & DATA SIMULATOR PANEL -->
+    <aside class="simulator-panel">
+        <h3 class="sim-title"><i class="fas fa-tools"></i> Panel de Simulación</h3>
+        <p style="font-size: 0.8rem; margin-bottom: 12px; color: var(--text-secondary);">
+            Utiliza este panel para simular el estado del sistema administrativo global.
+        </p>
+        
+        <div class="sim-row">
+            <label style="font-size:0.8rem; font-weight:600;">Día Simulado:</label>
+            <select id="sim-day-select" class="sim-select"></select>
+        </div>
+        <div class="sim-row">
+            <label style="font-size:0.8rem; font-weight:600;">Hora Simulada:</label>
+            <select id="sim-hour-select" class="sim-select"></select>
+        </div>
+        
+        <div style="font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 8px; border-radius: 8px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.05);">
+            <strong style="color:var(--text-primary);">Tiempo Actual:</strong> <span class="simulated-time-lbl" style="color:var(--accent); font-weight:bold;">Cargando...</span>
+        </div>
+        
+        <!-- Copia de Seguridad de la Base de Datos -->
+        <div style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px;">
+            <label style="font-size: 0.8rem; font-weight: 600; display: block; margin-bottom: 8px;"><i class="fas fa-database"></i> Base de Datos (JSON)</label>
+            <div style="display: flex; gap: 8px;">
+                <button onclick="exportDatabaseJSON()" class="btn btn-secondary" style="font-size: 0.75rem; padding: 8px; flex: 1; margin: 0;"><i class="fas fa-download"></i> Exportar</button>
+                <button onclick="document.getElementById('import-db-input').click()" class="btn btn-secondary" style="font-size: 0.75rem; padding: 8px; flex: 1; margin: 0;"><i class="fas fa-upload"></i> Importar</button>
+            </div>
+            <input type="file" id="import-db-input" accept=".json" style="display: none;" onchange="importDatabaseJSON(event)">
+        </div>
+
+        <!-- Reportes Administrativos -->
+        <div style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px;">
+            <label style="font-size: 0.8rem; font-weight: 600; display: block; margin-bottom: 8px;"><i class="fas fa-file-pdf"></i> Reportes del Sistema</label>
+            <button onclick="exportAdminConsolidatedPDF()" class="btn btn-primary" style="font-size: 0.75rem; padding: 8px; width: 100%; margin: 0; background: var(--accent); border-color: var(--accent);"><i class="fas fa-file-export"></i> Descargar PDF General</button>
+        </div>
+
+        <div style="margin-top: 15px; text-align: center;">
+            <a href="index.html" style="color: var(--accent); font-size: 0.85rem; font-weight:600; text-decoration: none;"><i class="fas fa-home"></i> Volver a Selección de Portales</a>
+        </div>
+    </aside>
+
+    <!-- MOBILE DEVICE MOCKUP FRAME -->
+    <main class="device-container">
+        
+        <!-- Status Bar Mimic -->
+        <div class="status-bar-time">
+            <div>
+                <i class="fas fa-wifi" style="margin-right: 4px;"></i>
+                <i class="fas fa-signal"></i>
+            </div>
+            <div style="font-weight: 600;" class="simulated-time-lbl">Cargando...</div>
+            <div>
+                <span class="simulated-time-badge status-badge status-badge-open">Abierto</span>
+                <i class="fas fa-battery-three-quarters" style="margin-left: 6px;"></i>
+            </div>
+        </div>
+
+        <!-- SCREEN: WELCOME / LOGIN -->
+        <div id="view-welcome" class="view-screen app-content" style="display: flex;">
+            <!-- Home button (Upper Left) -->
+            <a href="index.html" class="back-btn" style="position: absolute; top: 40px; left: 24px; z-index: 999; text-decoration: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.08); color: var(--text-primary); transition: var(--transition-smooth);" title="Volver al Inicio / Selección de Portales">
+                <i class="fas fa-home"></i>
+            </a>
+            <!-- PDVSA Gas Comunal SVG Logo (Upper Right) -->
+            <div class="pdvsa-logo-fixed">
+                <svg viewBox="0 0 240 80" width="100" height="33" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <clipPath id="logo-circle-clip">
+                            <circle cx="35" cy="35" r="32" />
+                        </clipPath>
+                    </defs>
+                    <g transform="translate(5, 5)">
+                        <circle cx="35" cy="35" r="32" fill="#e1261c" />
+                        <g clip-path="url(#logo-circle-clip)">
+                            <path d="M 5 5 L 35 35 L 65 5 M 5 65 L 35 35 L 65 65" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="square" />
+                            <path d="M 15 5 L 35 25 L 55 5 M 15 65 L 35 45 L 55 65" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="square" />
+                            <path d="M 5 15 L 25 35 L 5 55 M 65 15 L 45 35 L 65 55" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="square" />
+                            <path d="M 25 5 L 35 15 L 45 5 M 25 65 L 35 55 L 45 65" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="square" />
+                            <path d="M 5 25 L 15 35 L 5 45 M 65 25 L 55 35 L 65 45" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="square" />
+                        </g>
+                    </g>
+                    <text x="82" y="38" fill="#e1261c" font-family="'Outfit', sans-serif" font-weight="900" font-size="30">PDVSA</text>
+                    <text x="82" y="55" fill="#e1261c" font-family="'Outfit', sans-serif" font-weight="700" font-size="11.5" letter-spacing="0.5">GAS COMUNAL</text>
+                </svg>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px; margin-bottom: 20px;">
+                <div style="font-size: 3.5rem; color: var(--accent); margin-bottom: 10px; filter: drop-shadow(0 0 15px var(--accent-glow));">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <h1 style="font-size: 1.6rem; font-weight: 800; color: white;">PORTAL ADMIN</h1>
+                <p style="color: var(--accent); font-weight: 700; margin-top: -5px; margin-bottom: 8px;">Parroquia El Valle</p>
+                <p style="color: var(--text-secondary);">Control de Registro y Cierre GLP</p>
+            </div>
+
+            <div class="card" style="margin-bottom: 10px;">
+                <h3 style="margin-bottom: 15px; text-align: center; font-size: 1.1rem;"><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</h3>
+                <div class="form-group">
+                    <label for="login-cedula">Cédula del Administrador</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="login-cedula" class="input-control" placeholder="Ej: V-11111111" required>
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="btn-login">Ingresar al Portal</button>
+            </div>
+
+            <button class="btn btn-secondary" onclick="showView('view-admin-register')" style="margin-top: 10px;">
+                <i class="fas fa-user-plus"></i> Registrarse como Administrador Nuevo
+            </button>
+
+            <div class="card" style="margin-top: auto; padding: 12px; font-size: 0.75rem; text-align: center; border-color: rgba(255,255,255,0.03);">
+                <span style="color: var(--text-muted);">
+                    Para probar ingresa la Cédula demo de Admin: <strong>V-11111111</strong>
+                </span>
+            </div>
+        </div>
+
+        <!-- SCREEN: ADMIN REGISTER -->
+        <div id="view-admin-register" class="view-screen app-content" style="display: none;">
+            <div class="app-header" style="background:transparent; border:none; padding:0; height:auto; margin-bottom:10px;">
+                <button class="back-btn" onclick="showView('view-welcome')"><i class="fas fa-arrow-left"></i> Volver</button>
+                <h3 style="margin:0;">Registro Administrador</h3>
+            </div>
+            
+            <form id="form-admin-register" class="card" style="display:flex; flex-direction:column; gap:12px;">
+                <p style="font-size:0.8rem; margin-bottom: 5px;">Se permite el registro de un máximo de 3 administradores en el sistema.</p>
+                
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="reg-admin-nombre" class="input-control" placeholder="Nombre y Apellido" required>
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Cédula de Identidad</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="reg-admin-cedula" class="input-control" placeholder="V-11111111" required>
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Número Telefónico</label>
+                    <div class="input-wrapper">
+                        <input type="tel" id="reg-admin-telefono" class="input-control" placeholder="Ej: 0416-1112233" required>
+                        <i class="fas fa-phone"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Código Secreto de Permisología</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="reg-admin-code" class="input-control" placeholder="Clave: VALLE2026" required>
+                        <i class="fas fa-key"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-top:10px;">Registrar Administrador</button>
+            </form>
+        </div>
+
+        <!-- SCREEN: ADMIN DASHBOARD -->
+        <div id="view-admin-dashboard" class="view-screen app-content" style="display: none;">
+            <div class="app-header" style="background:transparent; border:none; padding:0; height:auto; margin-bottom:5px;">
+                <div class="app-brand">
+                    <i class="fas fa-user-shield" style="color:var(--accent);"></i>
+                    <span>Panel Control Admin</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <a href="index.html" class="back-btn" style="text-decoration: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.05); color: var(--text-primary); transition: var(--transition-smooth);" title="Volver al Inicio / Selección de Portales"><i class="fas fa-home"></i></a>
+                    <button class="back-btn" onclick="logout()" title="Cerrar Sesión" style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.05); color: var(--text-primary); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition-smooth);"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+
+            <!-- Cabecera de Admin -->
+            <div class="card" style="background: linear-gradient(135deg, rgba(247, 184, 34, 0.1) 0%, rgba(22,28,45,0.7) 100%); padding: 12px 18px;">
+                <h4 style="margin:0; color:#f7b822;" id="admin-profile-name">Administrador</h4>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin:0;" id="admin-profile-cedula">CI: V-11111111</p>
+            </div>
+
+            <!-- TABS DE CONTROL -->
+            <div style="display: flex; gap: 6px;">
+                <button class="btn btn-secondary" onclick="setAdminTab('pending')" id="tab-admin-pending" style="font-size: 0.75rem; padding: 8px;">Autorizar CTG</button>
+                <button class="btn btn-secondary" onclick="setAdminTab('all-data')" id="tab-admin-alldata" style="font-size: 0.75rem; padding: 8px;">Ver Datos y Perfiles</button>
+            </div>
+
+            <!-- TAB: CTG Autorizados para Registro -->
+            <div id="admin-section-pending" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="card">
+                    <h4 style="margin-bottom:10px;"><i class="fas fa-user-plus"></i> Autorizar Cédula de CTG</h4>
+                    <form id="form-admin-add-authorized-seller" style="display:flex; gap:8px;">
+                        <div class="input-wrapper" style="flex:1;">
+                            <input type="text" id="auth-seller-new-cedula" class="input-control" placeholder="Ej: V-12345678" style="padding-left:36px;" required>
+                            <i class="fas fa-id-card" style="left:12px;"></i>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:auto; padding: 12px 18px;">Autorizar</button>
+                    </form>
+                    
+                    <h4 style="margin-top:15px; margin-bottom:8px; font-size:0.9rem; color:var(--text-secondary);">Cédulas Autorizadas:</h4>
+                    <div id="admin-authorized-sellers-list" style="max-height:180px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
+                        <!-- Cargado dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: Visualización de toda la información y cambio de perfil -->
+            <div id="admin-section-alldata" style="display:none; flex-direction:column; gap:12px;">
+                <!-- Cambiador de Perfiles directos -->
+                <div class="card" style="border-color: rgba(247,184,34,0.3);">
+                    <h4 style="color:#f7b822; margin-bottom:8px;"><i class="fas fa-users-cog"></i> Cambiar a Perfiles</h4>
+                    <p style="font-size:0.8rem; margin-bottom:10px;">Como Administrador, puedes auditar las otras vistas redirigiéndote a sus portales específicos:</p>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <a href="vendedor.html" class="btn btn-secondary" style="font-size:0.85rem; padding:10px; text-decoration:none;"><i class="fas fa-store"></i> Abrir Portal CTG</a>
+                        <a href="usuario.html" class="btn btn-secondary" style="font-size:0.85rem; padding:10px; text-decoration:none;"><i class="fas fa-user"></i> Abrir Portal Usuario</a>
+                    </div>
+                </div>
+
+                <!-- Lista de Usuarios Registrados -->
+                <div class="card">
+                    <h4 style="margin-bottom:10px;"><i class="fas fa-users"></i> Usuarios Registrados</h4>
+                    <div id="admin-users-list" style="max-height: 120px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
+                        <!-- Cargado dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Lista de CTG Registrados -->
+                <div class="card">
+                    <h4 style="margin-bottom:10px;"><i class="fas fa-store-alt"></i> CTG Registrados</h4>
+                    <div id="admin-sellers-list" style="max-height: 120px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
+                        <!-- Cargado dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Historial de todas las compras del sistema -->
+                <div class="card">
+                    <h4 style="margin-bottom:10px;"><i class="fas fa-file-invoice-dollar"></i> Historial Global de Compras</h4>
+                    <div id="admin-purchases-list" style="max-height: 150px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
+                        <!-- Cargado dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: EDIT CTG DATA -->
+        <div id="admin-edit-seller-modal" class="view-screen app-content" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dark); z-index: 2000; padding: 20px; overflow-y: auto;">
+            <div class="app-header" style="background:transparent; border:none; padding:0; height:auto; margin-bottom:10px;">
+                <button class="back-btn" onclick="closeAdminEditModal()"><i class="fas fa-arrow-left"></i> Cancelar</button>
+                <h3 style="margin:0;">Editar CTG</h3>
+            </div>
+            
+            <form id="form-admin-edit-seller" class="card" style="display:flex; flex-direction:column; gap:12px;">
+                <input type="hidden" id="edit-seller-original-cedula">
+                
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="edit-seller-nombre" class="input-control" required>
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Cédula de Identidad</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="edit-seller-cedula" class="input-control" required>
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Número Telefónico</label>
+                    <div class="input-wrapper">
+                        <input type="tel" id="edit-seller-telefono" class="input-control" required>
+                        <i class="fas fa-phone"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Sector</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="edit-seller-sector" class="input-control" required>
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Dirección Exacta</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="edit-seller-direccion" class="input-control" required>
+                        <i class="fas fa-home"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label style="color:#f7b822;">Teléfono Pago Móvil BDV</label>
+                    <div class="input-wrapper">
+                        <input type="tel" id="edit-seller-bdv-phone" class="input-control" required>
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label style="color:#f7b822;">Número de Cuenta BDV (20 dígitos)</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="edit-seller-bdv-acc" class="input-control" required maxlength="20" minlength="20">
+                        <i class="fas fa-university"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Coordenadas GPS</label>
+                    <div class="input-wrapper" style="flex:1;">
+                        <input type="text" id="edit-seller-gps" class="input-control" required>
+                        <i class="fas fa-location-arrow"></i>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-accent" style="margin-top:10px;">Guardar Cambios</button>
+            </form>
+        </div>
+
+        <!-- Toast Notifications Container -->
+        <div id="toast-container" class="toast-container"></div>
+    </main>
+
+    <!-- Main Logic Script -->
+    <script src="app.js"></script>
+</body>
+</html>

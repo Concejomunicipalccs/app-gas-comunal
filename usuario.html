@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDVSA GAS COMUNAL - Portal Usuario</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="style.css">
+    <!-- jsPDF Library for PDF creation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+
+
+    <!-- MOBILE DEVICE MOCKUP FRAME -->
+    <main class="device-container">
+        
+        <!-- Status Bar Mimic -->
+        <div class="status-bar-time">
+            <div>
+                <i class="fas fa-wifi" style="margin-right: 4px;"></i>
+                <i class="fas fa-signal"></i>
+            </div>
+            <div style="font-weight: 600;" class="simulated-time-lbl">Cargando...</div>
+            <div>
+                <span class="simulated-time-badge status-badge status-badge-open">Abierto</span>
+                <i class="fas fa-battery-three-quarters" style="margin-left: 6px;"></i>
+            </div>
+        </div>
+
+        <!-- SCREEN: WELCOME / LOGIN -->
+        <div id="view-welcome" class="view-screen app-content" style="display: flex;">
+            <!-- Home button (Upper Left) -->
+            <a href="index.html" class="back-btn" style="position: absolute; top: 40px; left: 24px; z-index: 999; text-decoration: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.08); color: var(--text-primary); transition: var(--transition-smooth);" title="Volver al Inicio / Selección de Portales">
+                <i class="fas fa-home"></i>
+            </a>
+            <!-- PDVSA Gas Comunal SVG Logo (Upper Right) -->
+            <div class="pdvsa-logo-fixed">
+                <svg viewBox="0 0 240 80" width="100" height="33" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <clipPath id="logo-circle-clip">
+                            <circle cx="35" cy="35" r="32" />
+                        </clipPath>
+                    </defs>
+                    <g transform="translate(5, 5)">
+                        <circle cx="35" cy="35" r="32" fill="#e1261c" />
+                        <g clip-path="url(#logo-circle-clip)">
+                            <path d="M 5 5 L 35 35 L 65 5 M 5 65 L 35 35 L 65 65" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="square" />
+                            <path d="M 15 5 L 35 25 L 55 5 M 15 65 L 35 45 L 55 65" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="square" />
+                            <path d="M 5 15 L 25 35 L 5 55 M 65 15 L 45 35 L 65 55" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="square" />
+                            <path d="M 25 5 L 35 15 L 45 5 M 25 65 L 35 55 L 45 65" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="square" />
+                            <path d="M 5 25 L 15 35 L 5 45 M 65 25 L 55 35 L 65 45" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="square" />
+                        </g>
+                    </g>
+                    <text x="82" y="38" fill="#e1261c" font-family="'Outfit', sans-serif" font-weight="900" font-size="30">PDVSA</text>
+                    <text x="82" y="55" fill="#e1261c" font-family="'Outfit', sans-serif" font-weight="700" font-size="11.5" letter-spacing="0.5">GAS COMUNAL</text>
+                </svg>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px; margin-bottom: 20px;">
+                <div style="font-size: 3.5rem; color: var(--accent); margin-bottom: 10px; filter: drop-shadow(0 0 15px var(--accent-glow));">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h1 style="font-size: 1.6rem; font-weight: 800; color: white;">PORTAL USUARIO</h1>
+                <p style="color: var(--accent); font-weight: 700; margin-top: -5px; margin-bottom: 8px;">Parroquia El Valle</p>
+                <p style="color: var(--text-secondary);">Solicitudes y Pago de Cilindros GLP</p>
+            </div>
+
+            <div class="card" style="margin-bottom: 10px;">
+                <h3 style="margin-bottom: 15px; text-align: center; font-size: 1.1rem;"><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</h3>
+                <div class="form-group">
+                    <label for="login-cedula">Cédula de Identidad</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="login-cedula" class="input-control" placeholder="Ej: V-87654321" required>
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="btn-login">Ingresar al Portal</button>
+            </div>
+
+            <button class="btn btn-secondary" onclick="showView('view-user-register')" style="margin-top: 10px;">
+                <i class="fas fa-user-plus"></i> Registrarse como Usuario Nuevo
+            </button>
+
+            <div class="card" style="margin-top: auto; padding: 12px; font-size: 0.75rem; text-align: center; border-color: rgba(255,255,255,0.03);">
+                <span style="color: var(--text-muted);">
+                    Para probar ingresa la Cédula demo autorizada: <strong>V-87654321</strong>
+                </span>
+            </div>
+        </div>
+
+        <!-- SCREEN: USER REGISTER -->
+        <div id="view-user-register" class="view-screen app-content" style="display: none;">
+            <div class="app-header" style="background:transparent; border:none; padding:0; height:auto; margin-bottom:10px;">
+                <button class="back-btn" onclick="showView('view-welcome')"><i class="fas fa-arrow-left"></i> Volver</button>
+                <h3 style="margin:0;">Registro de Usuario</h3>
+            </div>
+            
+            <form id="form-user-register" class="card" style="display:flex; flex-direction:column; gap:12px;">
+                <p style="font-size:0.8rem; margin-bottom: 5px;">Solo se permite una persona por vivienda. Su cédula debe estar autorizada por el CTG de su sector.</p>
+                
+                <div class="form-group">
+                    <label>Nombre y Apellido</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="reg-user-nombre" class="input-control" placeholder="Nombre completo" required>
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Cédula de Identidad</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="reg-user-cedula" class="input-control" placeholder="V-87654321" required>
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Número Telefónico</label>
+                    <div class="input-wrapper">
+                        <input type="tel" id="reg-user-telefono" class="input-control" placeholder="Ej: 0414-7654321" required>
+                        <i class="fas fa-phone"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Sector</label>
+                    <div class="input-wrapper">
+                        <select id="reg-user-sector" class="input-control" style="padding-left: 42px;" required>
+                            <option value="">Seleccione su Sector</option>
+                        </select>
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Dirección Exacta (Vivienda)</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="reg-user-direccion" class="input-control" placeholder="Calle, Nro de Casa o Apto" required>
+                        <i class="fas fa-home"></i>
+                    </div>
+                </div>
+
+                <!-- CARGA FAMILIAR -->
+                <div class="form-group" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px; margin-top: 5px;">
+                    <label>Carga Familiar</label>
+                    <div style="display:flex; gap:6px; margin-bottom: 8px;">
+                        <input type="text" id="reg-family-nombre" class="input-control" placeholder="Nombre familiar" style="padding-left:12px; font-size:0.85rem;">
+                        <input type="text" id="reg-family-cedula" class="input-control" placeholder="Cédula" style="padding-left:12px; font-size:0.85rem;">
+                        <button type="button" class="btn btn-secondary" id="btn-add-family" style="width:auto; padding:0 12px;"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <div id="family-tags-container"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-top:10px;">Completar Registro</button>
+            </form>
+        </div>
+
+        <!-- SCREEN: USER DASHBOARD -->
+        <div id="view-user-dashboard" class="view-screen app-content" style="display: none;">
+            <div class="app-header" style="background:transparent; border:none; padding:0; height:auto; display:flex; align-items:center; justify-content:space-between;">
+                <div class="app-brand">
+                    <i class="fas fa-fire-alt"></i>
+                    <span>PDVSA GAS COMUNAL</span>
+                </div>
+                <div id="user-status-banner"></div>
+                <div style="display:flex; gap:8px;">
+                    <a href="index.html" class="back-btn" style="text-decoration: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.05); color: var(--text-primary); transition: var(--transition-smooth);" title="Volver al Inicio / Selección de Portales"><i class="fas fa-home"></i></a>
+                    <button class="back-btn" onclick="logout()" title="Cerrar Sesión" style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.05); color: var(--text-primary); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition-smooth);"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+            
+            <div id="user-order-container" style="display:flex; flex-direction:column; gap:15px; height: 100%;">
+                <!-- Cargado dinámicamente -->
+            </div>
+        </div>
+
+        <!-- SCREEN: CHECKOUT / VERIFY -->
+        <div id="view-checkout" class="view-screen app-content" style="display: none;">
+            <div class="app-header" style="background:transparent; border:none; padding:0; height:auto; margin-bottom:5px;">
+                <button class="back-btn" onclick="showView('view-user-dashboard')"><i class="fas fa-arrow-left"></i> Volver</button>
+                <h3 style="margin:0;">Confirmar y Pagar</h3>
+            </div>
+            
+            <div class="card">
+                <h4 style="margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:5px;"><i class="fas fa-user-check"></i> Datos del Pedido</h4>
+                <div style="font-size:0.85rem; display:flex; flex-direction:column; gap:6px;">
+                    <div><strong>Usuario:</strong> <span id="chk-user-name"></span></div>
+                    <div><strong>Cédula:</strong> <span id="chk-user-cedula"></span></div>
+                    <div><strong>Teléfono:</strong> <span id="chk-user-phone"></span></div>
+                    <div><strong>Dirección:</strong> <span id="chk-user-address"></span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h4 style="margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:5px;"><i class="fas fa-list-ul"></i> Detalle de Compra</h4>
+                <div id="checkout-items-detail" style="font-size:0.85rem;"></div>
+            </div>
+
+            <form id="form-checkout-payment" class="card" style="display:flex; flex-direction:column; gap:12px;">
+                <h4 style="margin-bottom:5px;"><i class="fas fa-credit-card"></i> Registrar Pago</h4>
+                
+                <div class="form-group">
+                    <label>Método de Pago</label>
+                    <div class="input-wrapper">
+                        <select id="chk-pay-method" class="input-control" style="padding-left:42px;" required>
+                            <option value="pago_movil">Pago Móvil</option>
+                            <option value="transferencia">Transferencia Bancaria</option>
+                        </select>
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Monto a transferir (Bs.)</label>
+                    <div class="input-wrapper">
+                        <span id="checkout-amount-label" style="font-size: 1.1rem; font-weight:bold; color:var(--success); padding: 8px 0;">Bs. 0.00</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Número de Referencia (Últimos 6 dígitos)</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="chk-ref-num" class="input-control" placeholder="Ej: 987654" required maxlength="12">
+                        <i class="fas fa-hashtag"></i>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-secondary" onclick="openBdvSimulation()" style="background: #900f13; color: white; border: none;">
+                    <i class="fas fa-university"></i> Pagar con BDV (Simulador Pago Móvil)
+                </button>
+
+                <button type="submit" class="btn btn-accent"><i class="fas fa-check-circle"></i> Confirmar y Finalizar</button>
+            </form>
+        </div>
+
+        <!-- SCREEN: BANCO DE VENEZUELA SIMULATOR -->
+        <div id="view-bdv-payment" class="view-screen app-content" style="display: none; background: #811317; color: white;">
+            <div style="text-align: center; margin-top: 15px; margin-bottom: 20px;">
+                <div style="font-weight: 800; font-size: 1.25rem; letter-spacing: 1px; color: #fff;">
+                    <i class="fas fa-university" style="color: #f7b822;"></i> BANCO DE VENEZUELA
+                </div>
+                <div style="font-size: 0.85rem; color: #f7b822; font-weight: 600;">BDV en Línea - Pago Móvil</div>
+            </div>
+
+            <div class="card" style="background: rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.1); padding: 15px;">
+                <h4 style="color:#f7b822; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px;"><i class="fas fa-exchange-alt"></i> Transferencia Saliente</h4>
+                <div style="font-size: 0.85rem; display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+                    <div><strong>Banco Destino:</strong> Banco de Venezuela (0102)</div>
+                    <div><strong>Teléfono Pago Móvil:</strong> <span id="bdv-dest-phone" style="font-weight:bold; color: #fff;">-</span></div>
+                    <div><strong>Cédula/RIF CTG:</strong> <span id="bdv-dest-id" style="font-weight:bold; color: #fff;">-</span></div>
+                    <div><strong>Cuenta BDV CTG:</strong> <span id="bdv-dest-acc" style="font-weight:bold; color: #fff;">-</span></div>
+                    <div><strong>Monto a Transferir:</strong> <span id="bdv-dest-amount" style="font-weight:bold; color: #f7b822;">-</span></div>
+                </div>
+            </div>
+
+            <div class="card" style="background: rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.1); margin-top: 10px;">
+                <div class="form-group">
+                    <label style="color:#fff;">Tu Teléfono Emisor</label>
+                    <input type="text" id="bdv-user-phone" class="input-control" placeholder="Ej: 0414-0000000" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2);">
+                </div>
+                <div class="form-group">
+                    <label style="color:#fff;">Clave de Pago Móvil / SMS de Confirmación</label>
+                    <input type="password" id="bdv-user-pin" class="input-control" placeholder="****" maxlength="6" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); padding-left: 14px;">
+                </div>
+                <button type="button" class="btn btn-primary" onclick="executeBdvMockTransfer()" style="background: #f7b822; color: #811317; font-weight:700; margin-top:10px;">
+                    <i class="fas fa-check"></i> Autorizar Pago Móvil BDV
+                </button>
+            </div>
+
+            <button type="button" class="btn btn-secondary" onclick="showView('view-checkout')" style="margin-top: auto; background: rgba(255,255,255,0.1); border: none; color: white;">
+                Cancelar y Volver
+            </button>
+        </div>
+
+        <!-- Toast Notifications Container -->
+        <div id="toast-container" class="toast-container"></div>
+    </main>
+
+    <!-- Main Logic Script -->
+    <script src="app.js"></script>
+</body>
+</html>
